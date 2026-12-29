@@ -13,7 +13,7 @@ let async main () =
   let f = fun () -> count &mut n
   await Task.scope fun tasks ->
     tasks.spawn (f ())
-  await Task.scope fun _tasks ->
+  await Task.scope fun tasks ->
     for _ in 0..2
       await f ()
   let g = fun () -> f ()
