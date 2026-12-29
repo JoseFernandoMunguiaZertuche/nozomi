@@ -19,7 +19,7 @@ pub const MAX_DEPTH: usize = 1024;
 pub const SEEN: &str = "is_seen";
 
 /// Goes up when `slim` writes something else, so that what older versions wrote isn't used.
-pub const SLIM_VERSION: u32 = 9;
+pub const SLIM_VERSION: u32 = 10;
 
 pub struct Docs {
     pub name: String,

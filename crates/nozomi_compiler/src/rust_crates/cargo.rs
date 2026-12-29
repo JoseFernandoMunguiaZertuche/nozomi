@@ -2,6 +2,7 @@
 //! and describe them.
 
 use super::aliases::with_aliases;
+use super::ends::with_ends;
 use super::private_types::with_private_types;
 use super::{Libraries, Problem, TOKIO};
 use crate::json::{parse, Json};
@@ -611,7 +612,10 @@ impl Package {
         let _ = std::fs::create_dir_all(&docs);
         let id = self.id(name).unwrap_or(name);
         let text = match self.files.get(id) {
-            Some(file) => with_aliases(name, text, &|| self.rustc_with(name, file), &docs),
+            Some(file) => {
+                let rustc = || self.rustc_with(name, file);
+                with_ends(name, with_aliases(name, text, &rustc, &docs), &rustc, &docs)
+            }
             None => text,
         };
         let [kept, stamp] = self.kept(name);
@@ -868,6 +872,7 @@ pub fn std_docs(name: &str) -> Result<String, String> {
     let file = work.join(format!("{name}.json"));
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{}: {e}", file.display()))?;
     let text = super::docs::slim(&text).ok_or_else(super::docs::unknown_format)?;
+    let text = with_ends(name, text, &|| rust.rustc(), &work);
     // Another program may be doing the same: the last one wins.
     let done = std::fs::write(&file, &text).and_then(|_| std::fs::rename(&file, &kept));
     done.map_err(|e| format!("cannot write `{}`: {e}", kept.display()))?;
