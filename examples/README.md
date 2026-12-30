@@ -17,6 +17,7 @@ of them.
 | [`one_pass.nz`](short/one_pass.nz) | A chain makes no list in between |
 | [`must_escape.nz`](short/must_escape.nz) | 32 bytes at once, without `unsafe` |
 | [`tasks.nz`](short/tasks.nz) | When one task fails, the others stop |
+| [`word_counts.nz`](short/word_counts.nz) | A Map counts words and keeps the top five |
 | [`rust_crate`](short/rust_crate) | `serde_json`, with the derive of `serde` |
 
 ## Longer ones

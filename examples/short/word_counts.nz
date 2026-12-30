@@ -1,0 +1,10 @@
+/// Count the words of a text with a Map, then show the five most frequent ones.
+let main () =
+  let text = "a b b c c c d d d d e e e e e"
+  let mut counts: Map<String, u32> = Map.new
+
+  for word in text.words
+    counts[word] += 1
+
+  for (word, count) in counts.top 5
+    print "#{count:>3}  #{word}"
