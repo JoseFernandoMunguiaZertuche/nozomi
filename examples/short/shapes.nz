@@ -1,0 +1,21 @@
+/// A struct with methods and a trait, used through a generic function.
+trait Area
+  val area : &self -> u32
+
+struct Square
+  side: u32
+
+impl Square
+  let grow &mut self =
+    self.side = self.side + 1
+
+impl Area for Square
+  let area &self = self.side * self.side
+
+let describe<T: Area> (shape: &T) =
+  print "area: #{shape.area}"
+
+let main () =
+  let mut square = Square { side: 3 }
+  square.grow
+  describe square
