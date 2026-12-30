@@ -6,7 +6,6 @@ use nozomi_compiler::disk::side_by_side;
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use std::time::Instant;
 
 fn run(program: &str, args: &[&str]) -> (bool, String) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -221,13 +220,10 @@ fn markdown_passes_every_example() {
 #[test]
 fn markdown_takes_linear_time() {
     let program = markdown("rows");
+    let file = format!("{program}.md");
     let time = |text: &str| {
-        let one = || {
-            let start = Instant::now();
-            printed(&program, text);
-            start.elapsed()
-        };
-        (0..3).map(|_| one()).min().unwrap()
+        std::fs::write(&file, text).unwrap();
+        seconds_of_ten(&program, &file)
     };
     let deep = |n: usize| (0..n.isqrt()).map(|i| "  ".repeat(i) + "- a\n").collect::<String>() + &"\n".repeat(n);
 
@@ -253,9 +249,25 @@ fn markdown_takes_linear_time() {
     for (name, row) in rows {
         let times = || (time(&row(200_000)), time(&row(1_600_000)));
         // On a busy computer one try can take far too long. What isn't linear fails each time.
-        let (small, large) = (0..5).map(|_| times()).find(|(small, large)| *large < *small * 20).unwrap_or_else(times);
-        assert!(large < small * 20, "`{name}`: {small:?}, and {large:?} for eight times as much");
+        let is_linear = |(small, large): &(f64, f64)| *large < *small * 20.0;
+        let (small, large) = (0..5).map(|_| times()).find(is_linear).unwrap_or_else(times);
+        assert!(is_linear(&(small, large)), "`{name}`: {small} s, and {large} s for eight times as much");
     }
+}
+
+/// How long processors worked on ten runs of this program, without the time that it waited for one.
+/// Some systems count only hundredths of a second.
+fn seconds_of_ten(program: &str, input: &str) -> f64 {
+    let run = "for i in 0 1 2 3 4 5 6 7 8 9; do \"$0\" < \"$1\" > /dev/null || exit 1; done; times";
+    let out = Command::new("sh").args(["-c", run, program, input]).output().unwrap();
+    // A line for the shell and one for what it ran, as `0m1.250s 0m0.031s`.
+    let text = String::from_utf8_lossy(&out.stdout);
+    let line = text.lines().nth(1).unwrap_or_else(|| panic!("{input}: {out:?}"));
+    let seconds = |time: &str| {
+        let (minutes, seconds) = time.trim_end_matches('s').split_once('m')?;
+        Some(minutes.parse::<f64>().ok()? * 60.0 + seconds.replace(',', ".").parse::<f64>().ok()?)
+    };
+    line.split_whitespace().map(|time| seconds(time).unwrap_or_else(|| panic!("no time: {line}"))).sum()
 }
 
 /// Its own tests run interpreted. Here a file with all kinds of blocks comes out the same, and then
