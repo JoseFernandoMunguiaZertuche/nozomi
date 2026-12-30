@@ -50,6 +50,10 @@ name = "word_counts"
 path = "word_counts.rs"
 
 [[bin]]
+name = "csv_sum"
+path = "csv_sum.rs"
+
+[[bin]]
 name = "rust_crate"
 path = "rust_crate/main.rs"
 

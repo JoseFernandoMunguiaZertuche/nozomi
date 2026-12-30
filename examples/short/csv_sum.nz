@@ -1,0 +1,11 @@
+/// Read a CSV file and add up its second column, skipping the header.
+let main () =
+  let text = try Fs.read "sales.csv"
+  let mut total: u64 = 0
+
+  for line in text.lines.skip 1
+    let fields = line.split "," |> .collect
+    let amount = try fields.get 1 else "a row without an amount"
+    total += try amount.parse
+
+  print "Total: #{total}"

@@ -18,6 +18,7 @@ of them.
 | [`must_escape.nz`](short/must_escape.nz) | 32 bytes at once, without `unsafe` |
 | [`tasks.nz`](short/tasks.nz) | When one task fails, the others stop |
 | [`word_counts.nz`](short/word_counts.nz) | A Map counts words and keeps the top five |
+| [`csv_sum.nz`](short/csv_sum.nz) | Reads a CSV file and adds up a column |
 | [`rust_crate`](short/rust_crate) | `serde_json`, with the derive of `serde` |
 
 ## Longer ones
