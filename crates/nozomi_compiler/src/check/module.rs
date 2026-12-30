@@ -243,7 +243,7 @@ impl<'a> Checker<'a> {
             Ty::Tuple(ts) => return ts.iter().for_each(|t| self.check_rust_part(name, tr, t, has_attribute, span)),
             Ty::Con(n, args) => match n.as_str() {
                 n if matches!(n, "Vector" | "Map" | "Option" | "Result")
-                    || (self.set.as_deref() == Some(n)
+                    || ([&self.set, &self.sorted_map].iter().any(|of| of.as_deref() == Some(n))
                         && matches!(tr, "Rust.serde.Serialize" | "Rust.serde.Deserialize")) =>
                 {
                     return args.iter().for_each(|t| self.check_rust_part(name, tr, t, has_attribute, span));
@@ -266,7 +266,7 @@ impl<'a> Checker<'a> {
             let part = self.show(ty);
             let e = self.error("missing-impl", span, format!("`{name}` can't derive `{tr}`, which `{part}` lacks"));
             e.help =
-                Some("Rust knows numbers, text, Vector, Map, Set and Option, and types with the same derive".into());
+                Some("Rust knows numbers, text, Vector, Map, SortedMap, Set and Option, and types with the same derive".into());
         }
     }
 
